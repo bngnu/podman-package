@@ -42,7 +42,7 @@ jobs:
       GH_TOKEN: ${{ github.token }}
       COMPONENT: ${{ inputs.component }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
       - name: Compute shared build variables
         id: vars
         run: |
@@ -91,15 +91,11 @@ jobs:
       matrix:
         product: ${{ fromJSON(needs.prepare.outputs.products) }}
         target:
-          - { distro_family: ubuntu, distro: noble,    base_image: 'ubuntu:noble',    arch: amd64, runner: ubuntu-latest }
-          - { distro_family: ubuntu, distro: noble,    base_image: 'ubuntu:noble',    arch: arm64, runner: ubuntu-24.04-arm }
           - { distro_family: ubuntu, distro: resolute, base_image: 'ubuntu:resolute', arch: amd64, runner: ubuntu-latest }
           - { distro_family: ubuntu, distro: resolute, base_image: 'ubuntu:resolute', arch: arm64, runner: ubuntu-24.04-arm }
-          - { distro_family: debian, distro: trixie,   base_image: 'debian:trixie',   arch: amd64, runner: ubuntu-latest }
-          - { distro_family: debian, distro: trixie,   base_image: 'debian:trixie',   arch: arm64, runner: ubuntu-24.04-arm }
     runs-on: ${{ matrix.target.runner }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
       - name: Build .deb package
         env:
           BUILD_VERSION: ${{ needs.prepare.outputs.build_version }}
@@ -142,14 +138,14 @@ jobs:
       - name: List built artifacts
         run: find output/ -type f | sort
       - name: Upload .deb artifacts
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:
           name: ${{ matrix.product }}-debs-${{ matrix.target.distro }}-${{ matrix.target.arch }}
           path: output/${{ matrix.target.distro }}/${{ needs.prepare.outputs.build_version }}/${{ matrix.target.arch }}/*.deb
           retention-days: 7
           if-no-files-found: error
       - name: Upload build metadata
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         if: always()
         with:
           name: ${{ matrix.product }}-metadata-${{ matrix.target.distro }}-${{ matrix.target.arch }}
@@ -167,12 +163,10 @@ jobs:
       fail-fast: false
       matrix:
         target:
-          - { distro_family: ubuntu, distro: noble,    base_image: 'ubuntu:noble' }
           - { distro_family: ubuntu, distro: resolute, base_image: 'ubuntu:resolute' }
-          - { distro_family: debian, distro: trixie,   base_image: 'debian:trixie' }
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
       - name: Build .deb package
         env:
           BUILD_VERSION: ${{ needs.prepare.outputs.build_version }}
@@ -200,14 +194,14 @@ jobs:
       - name: List built artifacts
         run: find output/ -type f | sort
       - name: Upload .deb artifacts
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:
           name: containers-common-debs-${{ matrix.target.distro }}-all
           path: output/${{ matrix.target.distro }}/${{ needs.prepare.outputs.build_version }}/amd64/*.deb
           retention-days: 7
           if-no-files-found: error
       - name: Upload build metadata
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         if: always()
         with:
           name: containers-common-metadata-${{ matrix.target.distro }}-all
@@ -223,18 +217,18 @@ jobs:
     if: inputs.component == 'extra'
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
       - name: Fetch pinned passt .deb packages
         run: |
           set -euo pipefail
-          for origin in ubuntu debian; do
+          for origin in ubuntu; do  # bngnu fork: Ubuntu 26.04 only
             for arch in amd64 arm64; do
               ./scripts/fetch-passt-deb.sh "${origin}" "${arch}" output
             done
           done
           find output/ -type f | sort
       - name: Upload .deb artifacts
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:
           name: passt-debs-pinned
           path: output/*.deb
@@ -257,9 +251,9 @@ jobs:
       COMPONENT: ${{ needs.prepare.outputs.component }}
       RELEASE_TAG: ${{ needs.prepare.outputs.release_tag }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
       - name: Download all .deb artifacts
-        uses: actions/download-artifact@v4
+        uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
         with:
           pattern: '*-debs-*'
           path: debs
@@ -344,9 +338,7 @@ jobs:
           ${packages}
 
           Targets:
-          - Ubuntu 24.04 (noble)
           - Ubuntu 26.04 (resolute)
-          - Debian 13 (trixie)
 
           Build date: ${BUILD_VERSION}
           Build revision: ${RELEASE_REVISION}
